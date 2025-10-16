@@ -494,11 +494,11 @@ func (n *nodeImpl) OnStart(ctx context.Context) error {
 	// when the node stopped last time (i.e. the node stopped or crashed after it saved the block
 	// but before it indexed the txs)
 	if err := n.rpcEnv.EventBus.Start(ctx); err != nil {
-		return err
+		return fmt.Errorf("n.rpcEnv.EventBus.Start(): %w", err)
 	}
 
 	if err := n.indexerService.Start(ctx); err != nil {
-		return err
+		return fmt.Errorf("n.indexerService.Start(): %w", err)
 	}
 
 	// state sync will cover initialization the chain. Also calling InitChain isn't safe
@@ -510,7 +510,7 @@ func (n *nodeImpl) OnStart(ctx context.Context) error {
 		if err := consensus.NewHandshaker(n.logger.With("module", "handshaker"),
 			n.stateStore, n.initialState, n.blockStore, n.rpcEnv.EventBus, n.genesisDoc,
 		).Handshake(ctx, n.rpcEnv.ProxyApp); err != nil {
-			return err
+			return fmt.Errorf("Handshake(): %w",err)
 		}
 	}
 
@@ -528,7 +528,7 @@ func (n *nodeImpl) OnStart(ctx context.Context) error {
 	// TODO: Use a persistent peer database.
 	n.nodeInfo, err = makeNodeInfo(n.config, n.nodeKey, n.eventSinks, n.genesisDoc, state.Version.Consensus)
 	if err != nil {
-		return err
+		return fmt.Errorf("makeNodeInfo(): %w", err)
 	}
 	// Start Internal Services
 
@@ -571,10 +571,10 @@ func (n *nodeImpl) OnStart(ctx context.Context) error {
 
 	state, err = n.stateStore.Load()
 	if err != nil {
-		return err
+		return fmt.Errorf("n.stateStore.Load(): %w", err)
 	}
 	if err := n.evPool.Start(state); err != nil {
-		return err
+		return fmt.Errorf("n.evPool.Start(): %w", err)
 	}
 
 	if n.config.Instrumentation.Prometheus && n.config.Instrumentation.PrometheusListenAddr != "" {
@@ -583,7 +583,7 @@ func (n *nodeImpl) OnStart(ctx context.Context) error {
 
 	// Start the transport.
 	if err := n.router.Start(ctx); err != nil {
-		return err
+		return fmt.Errorf("n.router.Start(): %w", err)
 	}
 	n.rpcEnv.IsListening = true
 
@@ -600,7 +600,7 @@ func (n *nodeImpl) OnStart(ctx context.Context) error {
 		var err error
 		n.rpcListeners, err = n.rpcEnv.StartService(ctx, n.config)
 		if err != nil {
-			return err
+			return fmt.Errorf("n.rpcEnv.StartService(): %w", err)
 		}
 	}
 
