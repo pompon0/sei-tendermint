@@ -77,7 +77,7 @@ func (info NodeInfo) ID() NodeID {
 // clients. (e.g. off by default).
 func (info NodeInfo) Validate() error {
 	if _, err := ParseAddressString(info.ID().AddressString(info.ListenAddr)); err != nil {
-		return err
+		return fmt.Errorf("ParseAddressString(): %w", err)
 	}
 
 	// Validate Version
